@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -762,6 +762,7 @@ name = "trustlink"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "joblib" },
     { name = "pandas" },
     { name = "pathlib" },
     { name = "scikit-learn" },
@@ -772,6 +773,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "joblib", specifier = ">=1.6.0" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pathlib", specifier = ">=1.0.1" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
