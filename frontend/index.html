@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLink — Phishing URL Checker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b0f17;
+      color: #f3f4f6;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background-color: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f9fafb;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: #9ca3af;
+    }
+
+    .url-form {
+      margin-top: 24px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: #f9fafb;
+      background-color: #0b0f17;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .url-input::placeholder {
+      color: #6b7280;
+    }
+
+    .url-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .check-btn {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0b0f17;
+      background-color: #38bdf8;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .check-btn:hover {
+      opacity: 0.9;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      background-color: #0b0f17;
+      border: 1px solid #1f2937;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #9ca3af;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    @media (max-width: 520px) {
+      .url-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="brand">TrustLink</h1>
+    <p class="subtitle">Paste a link below to check whether it is genuine or a phishing URL.</p>
+
+    <form id="url-form" class="url-form">
+      <input
+        id="url-input"
+        class="url-input"
+        type="text"
+        placeholder="https://example.com"
+        autocomplete="off"
+        required
+      />
+      <button id="check-btn" class="check-btn" type="submit">Check Link</button>
+    </form>
+
+    <div id="result-box" class="result-box"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById("url-form");
+    const urlInput = document.getElementById("url-input");
+    const resultBox = document.getElementById("result-box");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      // API connection will go here next
+      resultBox.textContent = `Ready to check: ${url} (API not connected yet)`;
+      resultBox.classList.add("visible");
+    });
+  </script>
+</body>
+</html>
