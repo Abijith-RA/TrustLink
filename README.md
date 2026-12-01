@@ -69,9 +69,15 @@ Sample API outputs from `POST /predict`:
 }
 ```
 
-- `https://www.google.com/search?q=python` → `genuine` (`81.6%`)
-- `https://www.news-portal.net/latest` → `suspicious` (`69.8%` — borderline `50%–75%` warning band)
-- `https://www.paypa1-support.com/login` → `phishing link` (`99.0%`)
+- `https://www.google.com/search?q=python` → `genuine` (`81.59%`)
+- `https://www.news-portal.net/latest` → `suspicious` (`69.78%` — borderline `50%–75%` warning band)
+- `https://www.paypa1-support.com/login` → `phishing link` (`99.02%`)
+
+## Limitations
+
+- **Subdomain & apex-domain bias:** In the PhiUSIIL dataset, legitimate sites almost always include `www.`. Bare apex URLs (`https://github.com/login`) or non-`www` subdomains (`https://docs.python.org`) can be flagged as phishing.
+- **Unicode / IDN homographs:** Lookalike non-ASCII domains (for example, Cyrillic characters replacing Latin letters) are not yet normalized to Punycode before feature extraction.
+- **Brand list scope:** Typosquatting detection checks against a small starter set of `KNOWN_BRANDS` and hyphenated lure words in [urlSplit/extract.py](urlSplit/extract.py).
 
 ## Tech Stack
 

@@ -32,7 +32,7 @@ In real-world usage, not every `http://` URL is phishing—especially when a use
 
 ## 3. What Was Changed
 
-1. Removed `"is_https"` from `NUM_COLS` and `extraction_features()` in `urlSplit/extract.py` (leaving `tld_text` + 14 host/TLD/obfuscation numeric features).
+1. Removed `"is_https"` from `NUM_COLS` and `extraction_features()` in `urlSplit/extract.py`, and added `is_typosquat_brand` + `has_suspicious_domain_word` (leaving `tld_text` + **16** host/domain/TLD numeric features).
 2. Retrained the `ColumnTransformer` + `XGBClassifier` pipeline in `model/modelTraining.ipynb` and saved the updated `model/xgb_phishing.joblib`.
 
 ---
@@ -47,13 +47,14 @@ In real-world usage, not every `http://` URL is phishing—especially when a use
 
 | URL | Prediction | Confidence |
 |---|---|---|
-| `http://www.youtube.com/watch?v=j5-MIV___oQ8` | **Genuine (`1`)** | `81.71%` |
-| `https://www.youtube.com/watch?v=j5-MIV___oQ8` | **Genuine (`1`)** | `81.71%` |
-| `http://www.google.com` | **Genuine (`1`)** | `81.71%` |
-| `https://www.google.com/search?q=python` | **Genuine (`1`)** | `81.71%` |
-| `https://www.google.com.ui.xyz` | **Phishing (`0`)** | `97.28%` |
-| `https://www.google.com.ui.xyzzz` | **Phishing (`0`)** | `97.87%` |
-| `http://paypal.com.account-verify.top/login` | **Phishing (`0`)** | `99.94%` |
+| `http://www.youtube.com/watch?v=j5-MIV___oQ8` | **Genuine (`1`)** | `81.76%` |
+| `https://www.youtube.com/watch?v=j5-MIV___oQ8` | **Genuine (`1`)** | `81.76%` |
+| `http://www.google.com` | **Genuine (`1`)** | `81.59%` |
+| `https://www.google.com/search?q=python` | **Genuine (`1`)** | `81.59%` |
+| `https://www.paypa1-support.com/login` | **Phishing (`0`)** | `99.02%` |
+| `https://www.google.com.ui.xyz` | **Phishing (`0`)** | `98.26%` |
+| `https://www.google.com.ui.xyzzz` | **Phishing (`0`)** | `95.91%` |
+| `http://paypal.com.account-verify.top/login` | **Phishing (`0`)** | `99.99%` |
 | `http://192.168.1.1/login` | **Phishing (`0`)** | `99.99%` |
 
 ---
