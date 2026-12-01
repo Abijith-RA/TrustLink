@@ -1,35 +1,63 @@
-# PhishGuard
+# TrustLink
 
-A machine learning project that checks whether a link is **phishing or safe**.
+A machine learning project that checks whether a link is **genuine** or a **phishing link**.
 
 ## About
 
-Phishing links trick people into giving away passwords and personal data. This project trains a model on real data to tell phishing URLs from legitimate ones.
+Phishing links trick people into giving away passwords and personal data. TrustLink extracts features directly from a pasted URL string and uses a trained XGBoost pipeline served through a FastAPI backend.
 
 ## Dataset
 
-* **PhiUSIIL Phishing URL Dataset** (about 235,000 URLs: legitimate and phishing)
+* **PhiUSIIL Phishing URL Dataset** (`235,795` raw rows, `56` columns)
 * Kaggle: https://www.kaggle.com/datasets/joebeachcapital/phiusiil-phishing-url
+* Cleaned dataset (`Data/clean_data.csv`): `235,370` unique URLs (`URL` and `label`), created in [Eda/dataEngineering.ipynb](Eda/dataEngineering.ipynb)
 
-## Planned steps
+## Project Progress
 
-* [ ]  Load and clean the data
-* [ ]  Extract features from URLs
-* [ ]  Train and compare models
-* [ ]  Check a new link: phishing or not
+* [x] Load and clean the data (`Eda/dataEngineering.ipynb`)
+* [x] Extract host, TLD, and URL structure features (`urlSplit/extract.py`)
+* [x] Train and save XGBoost + TF-IDF pipeline (`model/modelTraining.ipynb`, `99%` test accuracy)
+* [x] Build FastAPI prediction API (`api/main.py` — `/`, `/health`, `/predict`)
+* [x] Build dark HTML page (`frontend/index.html`)
+* [ ] Connect frontend UI to `/predict`
 
-## Getting started
+## Project Structure
 
-```bash
-git clone https://github.com/<your-username>/phishguard.git
-cd phishguard
-uv sync
+```text
+TrustLink/
+├── api/main.py                  # FastAPI app (/health, /predict)
+├── docs/challenges.md           # Problems faced and how they were solved
+├── Eda/dataEngineering.ipynb    # Data cleaning -> Data/clean_data.csv
+├── frontend/index.html          # Dark UI page (API connection pending)
+├── model/modelTraining.ipynb    # Trains Pipeline and saves model/xgb_phishing.joblib
+├── urlSplit/extract.py          # Feature extraction (tld_text + 15 numeric features)
+└── pyproject.toml               # uv dependencies
 ```
 
-## Tech stack
+## Getting Started
 
-Python, pandas, scikit-learn, uv
+1. Clone and install dependencies:
+   ```bash
+   git clone https://github.com/Abijith-RA/TrustLink.git
+   cd TrustLink
+   uv sync
+   ```
+2. Train the model (if `model/xgb_phishing.joblib` is not present locally) by running [model/modelTraining.ipynb](model/modelTraining.ipynb).
+3. Start the API:
+   ```bash
+   uv run uvicorn api.main:app --reload
+   ```
+4. Open `http://127.0.0.1:8000/docs` and test `POST /predict` with:
+   ```json
+   {
+     "url": "https://www.google.com"
+   }
+   ```
+
+## Tech Stack
+
+Python (`>=3.11`), `uv`, `pandas`, `scikit-learn`, `xgboost`, `tldextract`, `joblib`, `fastapi`, `pydantic`, `uvicorn`, HTML/CSS/JS
 
 ## Status
 
-Just started.
+Model training and FastAPI `/predict` endpoint are working (`99%` accuracy on the 47,074-row test split). The dark HTML page is ready and waiting to be connected to `/predict`.
