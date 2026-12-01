@@ -28,6 +28,7 @@ TrustLink/
 ├── api/main.py                  # FastAPI app (/, /health, /predict)
 ├── docs/challenges.md           # Problems faced and how they were solved
 ├── docs/retrain-http-bias.md    # Retrain report on removing is_https shortcut
+├── docs/www-subdomain-bias.md   # Known limitation: non-www apex domain bias
 ├── Eda/dataEngineering.ipynb    # Data cleaning -> Data/clean_data.csv
 ├── frontend/index.html          # Dark UI page connected to /predict
 ├── model/modelTraining.ipynb    # Trains Pipeline and saves model/xgb_phishing.joblib
@@ -75,7 +76,7 @@ Sample API outputs from `POST /predict`:
 
 ## Limitations
 
-- **Subdomain & apex-domain bias:** In the PhiUSIIL dataset, legitimate sites almost always include `www.`. Bare apex URLs (`https://github.com/login`) or non-`www` subdomains (`https://docs.python.org`) can be flagged as phishing.
+- **Subdomain & apex-domain bias:** In the PhiUSIIL dataset, all `134,850` legitimate URLs start with `www.`. Bare apex URLs (`https://github.com/Abijith-RA/TrustLink` → phishing vs `https://www.github.com/Abijith-RA/TrustLink` → genuine) or non-`www` subdomains (`https://docs.python.org`) can be flagged as phishing. See [docs/www-subdomain-bias.md](docs/www-subdomain-bias.md).
 - **Unicode / IDN homographs:** Lookalike non-ASCII domains (for example, Cyrillic characters replacing Latin letters) are not yet normalized to Punycode before feature extraction.
 - **Brand list scope:** Typosquatting detection checks against a small starter set of `KNOWN_BRANDS` and hyphenated lure words in [urlSplit/extract.py](urlSplit/extract.py).
 

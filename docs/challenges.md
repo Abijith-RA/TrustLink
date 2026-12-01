@@ -5,7 +5,8 @@ A simple log of the real issues hit while building **TrustLink** and how each on
 | # | Challenge | Status |
 |---|---|---|
 | 1 | Dataset has 56 columns, user only gives 1 URL | Solved |
-| 2 | Model flagged valid URLs with paths & missed decoy subdomains | Solved (with known apex-domain limit) |
+| 2 | Model flagged valid URLs with paths & missed decoy subdomains | Solved (see #3 for `www.` bias) |
+| 3 | Legitimate links without `www.` (e.g. `github.com`) flagged as phishing | Known limitation, fix planned |
 
 ---
 
@@ -60,4 +61,22 @@ Updated `urlSplit/extract.py` and retrained the pipeline in `model/modelTraining
 - `https://www.google.com.ui.xyz` → **phishing link**
 - `https://www.google.com.ui.xyzzz` → **phishing link**
 
-**Known limitation:** Bare apex URLs without a subdomain (such as `https://github.com/login`) can still be flagged as phishing, because legitimate sites in the PhiUSIIL dataset almost always include a subdomain like `www.`.
+**Known limitation:** Bare apex URLs without a subdomain (such as `https://github.com/login`) are still flagged as phishing (see Challenge #3).
+
+---
+
+## 3. Non-`www.` Apex Domain Bias
+
+**Stage:** Dataset Coverage / Generalization
+
+### What went wrong
+- Valid URLs without `www.` (for example, `https://github.com/Abijith-RA/TrustLink/tree/main?tab=readme-ov-file`) predict **Phishing (`99.97%`)**, while adding `www.` (`https://www.github.com/...`) predicts **Genuine (`81.59%`)**.
+
+### Why it happened
+- In `Data/clean_data.csv`, **0 out of 134,850** legitimate URLs omit `://www.`, compared to `58,785` non-`www.` phishing URLs.
+
+### Planned fix
+- Expand the v2 training dataset with real non-`www.` legitimate URLs and paths (Tranco + Common Crawl) alongside fresh phishing feeds (OpenPhish / PhishTank), and normalize optional leading `www.` in `urlSplit/extract.py`. See [docs/www-subdomain-bias.md](www-subdomain-bias.md).
+
+### Result
+**Known limitation, fix planned.**
