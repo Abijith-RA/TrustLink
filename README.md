@@ -19,7 +19,7 @@ Phishing links trick people into giving away passwords and personal data. TrustL
 * [x] Train and save XGBoost + TF-IDF pipeline (`model/modelTraining.ipynb`, `99%` test accuracy)
 * [x] Build FastAPI prediction API (`api/main.py` — `/`, `/health`, `/predict`)
 * [x] Build dark HTML page (`frontend/index.html`)
-* [ ] Connect frontend UI to `/predict`
+* [x] Connect frontend UI to `/predict`
 
 ## Project Structure
 
