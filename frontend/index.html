@@ -89,24 +89,87 @@
       opacity: 0.9;
     }
 
+    .check-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .result-box {
       margin-top: 20px;
-      padding: 16px;
-      border-radius: 10px;
+      padding: 18px;
+      border-radius: 12px;
       background-color: #0b0f17;
       border: 1px solid #1f2937;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       line-height: 1.5;
       color: #9ca3af;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      max-height: 160px;
-      overflow-y: auto;
       display: none;
     }
 
     .result-box.visible {
       display: block;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-row + .result-row {
+      margin-top: 12px;
+    }
+
+    .result-label {
+      color: #9ca3af;
+      font-size: 0.9rem;
+    }
+
+    .result-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .result-badge.genuine {
+      background-color: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .result-badge.suspicious {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .result-badge.phishing {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .result-score {
+      font-weight: 700;
+      color: #f9fafb;
+    }
+
+    .score-track {
+      margin-top: 10px;
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background-color: #1f2937;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     @media (max-width: 520px) {
@@ -139,16 +202,89 @@
   <script>
     const form = document.getElementById("url-form");
     const urlInput = document.getElementById("url-input");
+    const checkBtn = document.getElementById("check-btn");
     const resultBox = document.getElementById("result-box");
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const url = urlInput.value.trim();
       if (!url) return;
 
-      // API connection will go here next
-      resultBox.textContent = `Ready to check: ${url} (API not connected yet)`;
+      checkBtn.disabled = true;
+      checkBtn.textContent = "Checking...";
+      resultBox.style.borderColor = "#1f2937";
+      resultBox.style.color = "#9ca3af";
+      resultBox.textContent = "Checking link...";
       resultBox.classList.add("visible");
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+
+        if (!response.ok) {
+          let message = `Server error (${response.status})`;
+          try {
+            const errData = await response.json();
+            if (Array.isArray(errData.detail) && errData.detail[0]?.msg) {
+              message = errData.detail[0].msg.replace(/^Value error,\s*/i, "");
+            }
+          } catch {}
+          throw new Error(message);
+        }
+
+        const data = await response.json();
+        const isGenuine = data.status === "genuine";
+        const isSuspicious = data.status === "suspicious";
+        const confidence = data.label === 1
+          ? data.legitimate_probability
+          : data.phishing_probability;
+        const pct = (confidence * 100).toFixed(1);
+
+        const accentColor = isGenuine
+          ? "#22c55e"
+          : isSuspicious
+          ? "#f59e0b"
+          : "#ef4444";
+        const badgeClass = isGenuine
+          ? "genuine"
+          : isSuspicious
+          ? "suspicious"
+          : "phishing";
+
+        resultBox.style.borderColor = accentColor;
+        resultBox.innerHTML = `
+          <div class="result-row">
+            <span class="result-label">Link</span>
+            <span id="res-status" class="result-badge"></span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Confidence Score</span>
+            <span id="res-score" class="result-score"></span>
+          </div>
+          <div class="score-track">
+            <div id="res-bar" class="score-fill"></div>
+          </div>
+        `;
+
+        const statusEl = document.getElementById("res-status");
+        statusEl.textContent = data.status;
+        statusEl.classList.add(badgeClass);
+
+        document.getElementById("res-score").textContent = `${pct}%`;
+        const barEl = document.getElementById("res-bar");
+        barEl.style.width = `${pct}%`;
+        barEl.style.backgroundColor = accentColor;
+      } catch (err) {
+        resultBox.style.borderColor = "#f59e0b";
+        resultBox.style.color = "#fcd34d";
+        resultBox.textContent = `Error: ${err.message}`;
+      } finally {
+        checkBtn.disabled = false;
+        checkBtn.textContent = "Check Link";
+      }
     });
   </script>
 </body>
