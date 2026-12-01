@@ -16,7 +16,7 @@ Phishing links trick people into giving away passwords and personal data. TrustL
 
 * [x] Load and clean the data (`Eda/dataEngineering.ipynb`)
 * [x] Extract host, TLD, and URL structure features (`urlSplit/extract.py`)
-* [x] Train and save XGBoost + TF-IDF pipeline (`model/modelTraining.ipynb`, `99%` test accuracy)
+* [x] Train and save XGBoost + TF-IDF pipeline (`model/modelTraining.ipynb`, `90%` test accuracy)
 * [x] Build FastAPI prediction API (`api/main.py` — `/`, `/health`, `/predict`)
 * [x] Build dark HTML page (`frontend/index.html`)
 * [x] Connect frontend UI to `/predict`
@@ -25,12 +25,13 @@ Phishing links trick people into giving away passwords and personal data. TrustL
 
 ```text
 TrustLink/
-├── api/main.py                  # FastAPI app (/health, /predict)
+├── api/main.py                  # FastAPI app (/, /health, /predict)
 ├── docs/challenges.md           # Problems faced and how they were solved
+├── docs/retrain-http-bias.md    # Retrain report on removing is_https shortcut
 ├── Eda/dataEngineering.ipynb    # Data cleaning -> Data/clean_data.csv
-├── frontend/index.html          # Dark UI page (API connection pending)
+├── frontend/index.html          # Dark UI page connected to /predict
 ├── model/modelTraining.ipynb    # Trains Pipeline and saves model/xgb_phishing.joblib
-├── urlSplit/extract.py          # Feature extraction (tld_text + 15 numeric features)
+├── urlSplit/extract.py          # Feature extraction (tld_text + 16 numeric features)
 └── pyproject.toml               # uv dependencies
 ```
 
@@ -47,7 +48,7 @@ TrustLink/
    ```bash
    uv run uvicorn api.main:app --reload
    ```
-4. Open `http://127.0.0.1:8000/docs` and test `POST /predict` with:
+4. Open `http://127.0.0.1:8000/` to use the web UI, or `http://127.0.0.1:8000/docs` to test `POST /predict` directly with:
    ```json
    {
      "url": "https://www.google.com"
@@ -60,4 +61,4 @@ Python (`>=3.11`), `uv`, `pandas`, `scikit-learn`, `xgboost`, `tldextract`, `job
 
 ## Status
 
-Model training and FastAPI `/predict` endpoint are working (`99%` accuracy on the 47,074-row test split). The dark HTML page is ready and waiting to be connected to `/predict`.
+End-to-end phishing URL detection is working (`90%` accuracy on the 47,074-row test split after removing the `is_https` dataset shortcut). The dark UI in [frontend/index.html](frontend/index.html) is connected to FastAPI `/predict` and displays `genuine`, `suspicious`, or `phishing link` with confidence scores.
