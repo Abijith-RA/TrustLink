@@ -26,7 +26,7 @@ A machine learning model cannot read a raw URL string directly—it expects the 
 3. **Trained and served one pipeline** (`model/modelTraining.ipynb` + `api/main.py`) where `POST /predict` accepts `{"url": "..."}`, runs `extraction_features()`, and returns the prediction with probabilities.
 
 ### Result
-**Solved.** The API predicts directly from a single URL string (`99%` accuracy on the 47,074-row test split).
+**Solved.** The API predicts directly from a single URL string (`90%` accuracy on the 47,074-row test split after removing the `is_https` dataset shortcut; see `docs/retrain-http-bias.md`).
 
 ---
 

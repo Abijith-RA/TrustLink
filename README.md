@@ -43,7 +43,7 @@ TrustLink/
    cd TrustLink
    uv sync
    ```
-2. Train the model (if `model/xgb_phishing.joblib` is not present locally) by running [model/modelTraining.ipynb](model/modelTraining.ipynb).
+2. Train the model (if `model/xgb_phishing.joblib` is not present locally) by running [model/modelTraining.ipynb](model/modelTraining.ipynb). `Data/clean_data.csv` is already included in the repository, and training takes about **35–40 seconds** on CPU.
 3. Start the API:
    ```bash
    uv run uvicorn api.main:app --reload
@@ -55,6 +55,24 @@ TrustLink/
    }
    ```
 
+## Demo
+
+Sample API outputs from `POST /predict`:
+
+```json
+{
+  "url": "https://www.paypa1-support.com/login",
+  "status": "phishing link",
+  "label": 0,
+  "phishing_probability": 0.9902,
+  "legitimate_probability": 0.0098
+}
+```
+
+- `https://www.google.com/search?q=python` → `genuine` (`81.6%`)
+- `https://www.news-portal.net/latest` → `suspicious` (`69.8%` — borderline `50%–75%` warning band)
+- `https://www.paypa1-support.com/login` → `phishing link` (`99.0%`)
+
 ## Tech Stack
 
 Python (`>=3.11`), `uv`, `pandas`, `scikit-learn`, `xgboost`, `tldextract`, `joblib`, `fastapi`, `pydantic`, `uvicorn`, HTML/CSS/JS
@@ -62,3 +80,7 @@ Python (`>=3.11`), `uv`, `pandas`, `scikit-learn`, `xgboost`, `tldextract`, `job
 ## Status
 
 End-to-end phishing URL detection is working (`90%` accuracy on the 47,074-row test split after removing the `is_https` dataset shortcut). The dark UI in [frontend/index.html](frontend/index.html) is connected to FastAPI `/predict` and displays `genuine`, `suspicious`, or `phishing link` with confidence scores.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

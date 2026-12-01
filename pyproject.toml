@@ -1,8 +1,9 @@
 [project]
 name = "trustlink"
 version = "0.1.0"
-description = "Add your description here"
+description = "Phishing URL detection API and XGBoost pipeline using host, TLD, and typosquatting features."
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Abijith R A", email = "Abijithra2004@gmail.com" }
 ]
@@ -11,7 +12,6 @@ dependencies = [
     "fastapi>=0.165.0",
     "joblib>=1.6.0",
     "pandas>=3.1.1",
-    "pathlib>=1.0.1",
     "pydantic>=2.14.4",
     "scikit-learn>=1.9.1",
     "tldextract>=5.4.0",
