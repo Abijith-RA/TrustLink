@@ -94,16 +94,25 @@ def _is_typosquat_brand(domain: str) -> int:
     return 0
 
 
+def _strip_www(subdomain: str) -> str:
+    """Remove an optional leading 'www' label so www. and apex URLs match."""
+    if subdomain == "www":
+        return ""
+    if subdomain.startswith("www."):
+        return subdomain[4:]
+    return subdomain
+
+
 def extraction_features(url: str) -> dict:
     """Extract TLD text (for TF-IDF) and host/domain structural features from a URL."""
     url = clean_url(url)
     parsed = urlparse(url)
     ext = extractor(url)
 
-    host = (parsed.hostname or "").lower()
-    subdomain = ext.subdomain.lower()
+    subdomain = _strip_www(ext.subdomain.lower())
     domain = ext.domain.lower()
     suffix = ext.suffix.lower()
+    host = ".".join(part for part in (subdomain, domain, suffix) if part) or (parsed.hostname or "").lower()
 
     subdomain_parts = [part for part in subdomain.split(".") if part]
     domain_parts = [part for part in domain.split("-") if part]
