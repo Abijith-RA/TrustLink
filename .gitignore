@@ -9,4 +9,6 @@ wheels/
 # Virtual environments
 .venv
 Data/PhiUSIIL_Phishing_URL_Dataset.csv
+Data/malicious-600k/
+docs/v2-upgrade-notes.md
 *.joblib
