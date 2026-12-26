@@ -52,6 +52,16 @@ def predict(data: URLRequest):
     phish_prob = float(proba[0])
     legit_prob = float(proba[1])
 
+    is_homograph = bool(
+        features["has_mixed_script"] == 1 or features["is_homograph"] == 1
+    )
+    reason = None
+    if is_homograph:
+        pred = 0
+        phish_prob = max(phish_prob, 0.99)
+        legit_prob = round(1.0 - phish_prob, 4)
+        reason = "Homograph attack detected"
+
     if pred == 0:
         status = "phishing link"
     elif legit_prob < 0.75:
@@ -65,6 +75,8 @@ def predict(data: URLRequest):
             "url": data.url,
             "status": status,
             "label": pred,
+            "is_homograph": is_homograph,
+            "reason": reason,
             "phishing_probability": round(phish_prob, 4),
             "legitimate_probability": round(legit_prob, 4),
         },

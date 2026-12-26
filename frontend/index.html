@@ -172,6 +172,16 @@
       transition: width 0.25s ease;
     }
 
+    .result-reason {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
     @media (max-width: 520px) {
       .url-form {
         flex-direction: column;
@@ -267,6 +277,7 @@
           <div class="score-track">
             <div id="res-bar" class="score-fill"></div>
           </div>
+          <div id="res-reason" class="result-reason" style="display: none;"></div>
         `;
 
         const statusEl = document.getElementById("res-status");
@@ -277,6 +288,12 @@
         const barEl = document.getElementById("res-bar");
         barEl.style.width = `${pct}%`;
         barEl.style.backgroundColor = accentColor;
+
+        const reasonEl = document.getElementById("res-reason");
+        if (data.reason) {
+          reasonEl.textContent = data.reason;
+          reasonEl.style.display = "block";
+        }
       } catch (err) {
         resultBox.style.borderColor = "#f59e0b";
         resultBox.style.color = "#fcd34d";
